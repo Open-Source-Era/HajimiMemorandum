@@ -1,0 +1,7 @@
+{
+  "appId": "com.hajimi.memo",
+  "appName": "哈吉米备忘录",
+  "webDir": "app",
+  "bundledWebRuntime": false,
+  "loggingBehavior": "none"
+}

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>哈吉米桌宠</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      cursor: grab;
+    }
+    .stage:active { cursor: grabbing; }
+    .shadow {
+      position: absolute;
+      bottom: 6px;
+      left: 50%;
+      width: 62px;
+      height: 12px;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: rgba(180, 130, 160, 0.2);
+      pointer-events: none;
+    }
+    .hm-mascot { width: 118px; height: 128px; }
+    .hm-bubble { font-size: 13px; white-space: normal; width: max-content; max-width: 190px; text-align: center; }
+    .toast {
+      position: absolute;
+      bottom: calc(100% + 6px);
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: 200px;
+      padding: 7px 11px;
+      border-radius: 12px;
+      background: #fff;
+      color: #5b4b6b;
+      font-size: 12px;
+      line-height: 1.4;
+      text-align: center;
+      box-shadow: 0 6px 18px rgba(180, 130, 160, 0.25);
+      border: 1px solid #ffd6e5;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; }
+    .toast::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 100%;
+      transform: translateX(-50%);
+      border: 6px solid transparent;
+      border-top-color: #fff;
+    }
+  </style>
+  <script src="mascot.js"></script>
+</head>
+<body>
+  <div class="stage" id="stage">
+    <div class="toast" id="toast"></div>
+    <div class="shadow"></div>
+    <div class="hm-mascot" id="mascot"></div>
+  </div>
+  <script>
+    (function () {
+      var bridge = window.HajimiPetBridge || null;
+      var stage = document.getElementById('stage');
+      var mascotEl = document.getElementById('mascot');
+      var toast = document.getElementById('toast');
+      var toastTimer = null;
+      var pet = window.HajimiMascot.create(mascotEl, { mood: 'idle' });
+
+      function showToast(text, duration) {
+        if (!text) return;
+        toast.textContent = text;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toast.classList.remove('show'); }, duration || 3000);
+      }
+
+      if (bridge) {
+        bridge.onState(function (state) {
+          if (!state) return;
+          if (state.pet) pet.setPet(state.pet);
+          if (state.mood) pet.setMood(state.mood);
+        });
+        bridge.onAlert(function (text) {
+          pet.setMood('alert');
+          pet.poke();
+          showToast('⏰ 到时间啦！' + (text || '快去完成任务吧'), 6000);
+        });
+        bridge.onPokeFromApp(function () {
+          pet.poke();
+        });
+      }
+
+      // 自定义拖动：轻点互动，拖动移动窗口
+      var dragging = false;
+      var moved = false;
+      var lastX = 0;
+      var lastY = 0;
+
+      stage.addEventListener('mousedown', function (e) {
+        if (e.button !== 0) return;
+        dragging = true;
+        moved = false;
+        lastX = e.clientX;
+        lastY = e.clientY;
+      });
+
+      window.addEventListener('mousemove', function (e) {
+        if (!dragging) return;
+        var dx = e.clientX - lastX;
+        var dy = e.clientY - lastY;
+        if (Math.abs(dx) + Math.abs(dy) > 2) moved = true;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        if (bridge && moved) bridge.dragBy(dx, dy);
+      });
+
+      window.addEventListener('mouseup', function () {
+        if (!dragging) return;
+        dragging = false;
+        if (!moved) {
+          pet.poke();
+          if (bridge) bridge.notifyClick();
+        }
+      });
+
+      stage.addEventListener('dblclick', function () {
+        if (bridge) bridge.openMainWindow();
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+android/build/
+android/app/build/
+android/capacitor-cordova-android-plugins/
+android/app/src/main/assets/public/
+
+# Local environment
+android/local.properties
+
+# Signing keys (never commit)
+*.jks
+*.keystore
+
+# OS / editor
+.DS_Store
+Thumbs.db

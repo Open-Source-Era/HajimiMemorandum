@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#ff8fab">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>哈吉米备忘录</title>
+<style>
+  :root {
+    --pink: #ff8fab;
+    --pink-soft: #ffd6e5;
+    --cream: #fffaf3;
+    --ink: #5b4b6b;
+    --muted: #a796ad;
+    --white: #ffffff;
+    --shadow: 0 12px 30px rgba(180, 130, 160, 0.16);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 32px 16px 48px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    font-family: "Trebuchet MS", "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 12% 18%, #ffe4ef 0 18%, transparent 19%),
+      radial-gradient(circle at 88% 12%, #e6f4ff 0 14%, transparent 15%),
+      radial-gradient(circle at 78% 86%, #fff1d6 0 20%, transparent 21%),
+      linear-gradient(160deg, #fff7fa 0%, #f4f8ff 100%);
+  }
+
+  .app { position: relative; z-index: 1; width: 100%; max-width: 680px; }
+
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .title-wrap { display: flex; align-items: center; gap: 14px; }
+  @media (max-width: 520px) {
+    .title-wrap { gap: 9px; }
+    h1 { font-size: 21px; }
+  }
+
+  h1 { margin: 0; font-size: 26px; letter-spacing: 1px; }
+  .date-line { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
+
+  .ring-wrap { position: relative; width: 88px; height: 88px; flex: 0 0 auto; }
+  .ring { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .ring-bg, .ring-fill { fill: none; stroke-width: 9; }
+  .ring-bg { stroke: #ffe3ec; }
+  .ring-fill {
+    stroke: var(--pink);
+    stroke-linecap: round;
+    stroke-dasharray: 263.9;
+    stroke-dashoffset: 263.9;
+    transition: stroke-dashoffset 0.45s ease;
+  }
+  .ring-text {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    text-align: center;
+    line-height: 1.1;
+  }
+  .ring-text span { font-size: 20px; font-weight: 700; }
+  .ring-text small { font-size: 11px; color: var(--muted); }
+
+  .view-banner {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 14px; margin-bottom: 14px; border-radius: 14px;
+    background: #fff0f5; border: 1px solid #ffd6e5; font-size: 13px; color: var(--ink);
+  }
+  .view-banner[hidden] { display: none; }
+  .view-banner button {
+    padding: 5px 12px; border: none; border-radius: 9px; cursor: pointer;
+    background: var(--pink); color: #fff; font: inherit; font-size: 12px; font-weight: 700;
+  }
+  .view-banner button:hover { filter: brightness(0.96); }
+
+  .greeting-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 20px;
+    border-radius: 22px;
+    background: linear-gradient(120deg, #fff0f5 0%, #f3f0ff 100%);
+    border: 2px solid var(--white);
+    box-shadow: var(--shadow);
+  }
+  .greeting-card.celebrate { animation: hop 0.6s ease; }
+  @keyframes hop {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px) rotate(-1deg); }
+  }
+  .mascot { flex: 0 0 auto; }
+  .greeting-copy { flex: 1; min-width: 0; }
+  .greeting-card h2 { margin: 0 0 4px; font-size: 18px; }
+  .greeting-card p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+  .add-form { display: flex; gap: 10px; margin: 18px 0 0; }
+  .add-form input {
+    flex: 1;
+    min-width: 0;
+    padding: 14px 16px;
+    font: inherit;
+    font-size: 15px;
+    color: var(--ink);
+    background: var(--white);
+    border: 2px solid var(--pink-soft);
+    border-radius: 16px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .add-form input:focus {
+    border-color: var(--pink);
+    box-shadow: 0 0 0 4px rgba(255, 143, 171, 0.14);
+  }
+  .add-form input::placeholder { color: #c9b9cd; }
+  .add-form button {
+    padding: 0 18px;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--white);
+    background: linear-gradient(135deg, #ff9db6, #ff7fa0);
+    border: none;
+    border-radius: 16px;
+    cursor: pointer;
+    box-shadow: 0 8px 16px rgba(255, 143, 171, 0.32);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .add-form button:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(255, 143, 171, 0.4); }
+  .add-form button:active { transform: translateY(0); }
+
+  .basket { position: relative; margin-top: 26px; }
+  .basket-handle {
+    width: 170px;
+    height: 44px;
+    margin: 0 auto -8px;
+    border: 7px solid #e8b98f;
+    border-bottom: none;
+    border-radius: 90px 90px 0 0;
+    position: relative;
+    z-index: 0;
+  }
+  .basket-body {
+    position: relative;
+    z-index: 1;
+    padding: 26px 20px 20px;
+    border-radius: 22px;
+    background-color: #f7d9b8;
+    background-image:
+      repeating-linear-gradient(90deg, rgba(255,255,255,0.28) 0 2px, transparent 2px 18px),
+      repeating-linear-gradient(0deg, rgba(168,110,60,0.09) 0 2px, transparent 2px 18px);
+    border: 3px solid #efc59c;
+    box-shadow: var(--shadow), inset 0 2px 10px rgba(255,255,255,0.5);
+  }
+  .basket-body::before {
+    content: "";
+    position: absolute;
+    left: -3px;
+    right: -3px;
+    top: -9px;
+    height: 18px;
+    border-radius: 50%;
+    background: #e8b98f;
+    border: 3px solid #efc59c;
+  }
+
+  .task-list { display: grid; gap: 10px; }
+  .task-item {
+    padding: 12px 14px;
+    background: rgba(255,255,255,0.94);
+    border-radius: 14px;
+    box-shadow: 0 4px 12px rgba(150, 100, 80, 0.1);
+    transition: opacity 0.2s, transform 0.2s;
+  }
+  .task-item:hover { transform: translateX(2px); }
+  .task-item.is-done { opacity: 0.72; }
+  .task-main {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .task-check {
+    appearance: none;
+    flex: 0 0 auto;
+    width: 24px;
+    height: 24px;
+    margin: 0;
+    border: 2px solid #ffb3c8;
+    border-radius: 8px;
+    background: var(--white);
+    cursor: pointer;
+    position: relative;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .task-check:checked { background: var(--pink); border-color: var(--pink); }
+  .task-check:checked::after {
+    content: "";
+    position: absolute;
+    left: 7px;
+    top: 3px;
+    width: 5px;
+    height: 10px;
+    border: solid var(--white);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+
+  .task-emoji { font-size: 20px; line-height: 1; }
+  .task-text { flex: 1; min-width: 0; font-size: 15px; word-break: break-word; }
+  .is-done .task-text { text-decoration: line-through; color: var(--muted); }
+  .delete-btn {
+    flex: 0 0 auto;
+    width: 26px;
+    height: 26px;
+    display: grid;
+    place-items: center;
+    font-size: 18px;
+    line-height: 1;
+    color: #c8b2bd;
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .delete-btn:hover { color: #ff6b8a; background: #fff0f4; }
+
+  .progress-wrap {
+    margin-top: 10px;
+    padding-left: 36px;
+  }
+  .progress-current {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: #fff5f8;
+    border: 1px solid #ffe0ea;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .progress-label {
+    flex: 0 0 auto;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--pink);
+    background: #ffe3ec;
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+  .progress-body { flex: 1; min-width: 0; word-break: break-word; }
+  .progress-text { color: var(--ink); }
+  .progress-time { display: block; margin-top: 2px; font-size: 11px; color: var(--muted); }
+  .progress-history-toggle {
+    margin-top: 5px;
+    padding: 0;
+    font: inherit;
+    font-size: 12px;
+    color: #d97a99;
+    background: none;
+    border: none;
+    cursor: pointer;
+  }
+  .progress-history-toggle:hover { text-decoration: underline; }
+  .progress-history {
+    margin-top: 6px;
+    padding-left: 10px;
+    border-left: 2px solid #ffd6e5;
+    display: grid;
+    gap: 8px;
+  }
+  .progress-history[hidden] { display: none; }
+  .progress-form { display: flex; gap: 6px; margin-top: 8px; }
+  .progress-input {
+    flex: 1;
+    min-width: 0;
+    padding: 7px 10px;
+    font: inherit;
+    font-size: 13px;
+    color: var(--ink);
+    background: var(--white);
+    border: 1.5px solid #ffd6e5;
+    border-radius: 10px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .progress-input:focus {
+    border-color: var(--pink);
+    box-shadow: 0 0 0 3px rgba(255, 143, 171, 0.12);
+  }
+  .progress-input::placeholder { color: #c9b9cd; }
+  .progress-add {
+    flex: 0 0 auto;
+    padding: 0 12px;
+    font: inherit;
+    font-size: 13px;
+    color: var(--pink);
+    font-weight: 700;
+    background: #fff0f5;
+    border: 1.5px solid #ffd6e5;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .progress-add:hover { background: #ffe3ec; }
+
+  .progress-ops {
+    margin-left: auto;
+    flex: 0 0 auto;
+    display: flex;
+    gap: 4px;
+  }
+  .progress-op {
+    padding: 2px 7px;
+    font: inherit;
+    font-size: 11px;
+    color: #b58e9e;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  .progress-op:hover { color: var(--pink); background: #ffe9f0; border-color: #ffd6e5; }
+  .progress-op.delete:hover { color: #ff6b8a; background: #fff0f4; border-color: #ffc9d6; }
+
+  .progress-edit-form { display: flex; gap: 6px; align-items: center; }
+  .progress-edit-input {
+    flex: 1;
+    min-width: 0;
+    padding: 7px 10px;
+    font: inherit;
+    font-size: 13px;
+    color: var(--ink);
+    background: var(--white);
+    border: 1.5px solid var(--pink);
+    border-radius: 10px;
+    outline: none;
+  }
+  .progress-edit-save, .progress-edit-cancel {
+    flex: 0 0 auto;
+    padding: 6px 10px;
+    font: inherit;
+    font-size: 12px;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .progress-edit-save {
+    color: var(--white);
+    font-weight: 700;
+    background: linear-gradient(135deg, #ff9db6, #ff7fa0);
+    border: none;
+  }
+  .progress-edit-cancel {
+    color: var(--muted);
+    background: var(--white);
+    border: 1.5px solid #ffd6e5;
+  }
+
+  .remind-btn {
+    flex: 0 0 auto;
+    width: 26px;
+    height: 26px;
+    display: grid;
+    place-items: center;
+    font-size: 15px;
+    line-height: 1;
+    color: #c8b2bd;
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .remind-btn:hover { color: var(--pink); background: #fff0f4; }
+  .remind-btn.has-remind { color: var(--pink); background: #fff0f5; }
+
+  .remind-panel {
+    margin-top: 10px;
+    padding: 12px;
+    border-radius: 12px;
+    background: #fff9fb;
+    border: 1px solid #ffe0ea;
+    display: grid;
+    gap: 10px;
+  }
+  .remind-panel[hidden] { display: none; }
+  .remind-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .remind-row-label { font-size: 12px; color: var(--muted); flex: 0 0 auto; }
+  .remind-time-input {
+    flex: 1;
+    min-width: 170px;
+    padding: 7px 9px;
+    font: inherit;
+    font-size: 13px;
+    color: var(--ink);
+    background: var(--white);
+    border: 1.5px solid #ffd6e5;
+    border-radius: 10px;
+    outline: none;
+  }
+  .remind-time-input:focus { border-color: var(--pink); }
+  .remind-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 13px;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .remind-check input { accent-color: var(--pink); width: 15px; height: 15px; margin: 0; }
+  .remind-tone-select {
+    flex: 1;
+    min-width: 130px;
+    padding: 6px 8px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--ink);
+    background: var(--white);
+    border: 1.5px solid #ffd6e5;
+    border-radius: 9px;
+    outline: none;
+  }
+  .remind-mini-btn {
+    flex: 0 0 auto;
+    padding: 5px 10px;
+    font: inherit;
+    font-size: 12px;
+    border-radius: 9px;
+    cursor: pointer;
+  }
+  .remind-mini-btn.primary {
+    color: var(--white);
+    font-weight: 700;
+    background: linear-gradient(135deg, #ff9db6, #ff7fa0);
+    border: none;
+  }
+  .remind-mini-btn.ghost {
+    color: var(--muted);
+    background: var(--white);
+    border: 1.5px solid #ffd6e5;
+  }
+  .remind-mini-btn.danger { color: #ff6b8a; background: #fff0f4; border: 1.5px solid #ffc9d6; }
+  .remind-file-name { font-size: 11px; color: var(--muted); flex: 1; min-width: 0; word-break: break-all; }
+  .remind-badge {
+    display: inline-block;
+    margin-left: 4px;
+    padding: 1px 6px;
+    font-size: 11px;
+    color: var(--pink);
+    background: #ffe3ec;
+    border-radius: 999px;
+    vertical-align: middle;
+  }
+
+  .remind-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: rgba(91, 75, 107, 0.42);
+  }
+  .remind-modal[hidden] { display: none; }
+  .remind-modal-card {
+    width: 100%;
+    max-width: 420px;
+    padding: 22px;
+    border-radius: 22px;
+    background: var(--white);
+    box-shadow: 0 20px 50px rgba(91, 75, 107, 0.3);
+    animation: pop 0.25s ease;
+  }
+  @keyframes pop {
+    from { transform: scale(0.92); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .remind-modal-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .remind-modal-icon { font-size: 30px; }
+  .remind-modal-head h3 { margin: 0; font-size: 18px; }
+  .remind-modal-list { display: grid; gap: 8px; max-height: 50vh; overflow-y: auto; }
+  .remind-modal-item {
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: #fff5f8;
+    border: 1px solid #ffe0ea;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .remind-modal-item small { display: block; margin-top: 2px; font-size: 11px; color: var(--muted); }
+  .remind-modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+  .remind-modal-actions button {
+    padding: 9px 16px;
+    font: inherit;
+    font-size: 14px;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+  .remind-modal-actions .done {
+    color: var(--white);
+    font-weight: 700;
+    background: linear-gradient(135deg, #ff9db6, #ff7fa0);
+    border: none;
+  }
+  .remind-modal-actions .ok {
+    color: var(--ink);
+    background: #fff0f5;
+    border: 1.5px solid #ffd6e5;
+  }
+
+  .empty-state { text-align: center; padding: 34px 12px; color: #9c7f68; }
+  .empty-emoji { font-size: 34px; margin-bottom: 8px; }
+  .empty-state p { margin: 0 0 4px; font-size: 15px; font-weight: 700; }
+  .empty-state span { font-size: 13px; opacity: 0.8; }
+
+  .footer { margin-top: 18px; padding: 0 6px; }
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .progress-meta span:first-child { font-weight: 700; color: var(--ink); }
+  .progress-track {
+    height: 10px;
+    border-radius: 999px;
+    background: #ffe3ec;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #ffb3c8, #ff7fa0);
+    transition: width 0.45s ease;
+  }
+
+  @media (max-width: 520px) {
+    .top { flex-wrap: wrap; }
+    h1 { font-size: 22px; }
+    .add-form { flex-direction: column; }
+    .add-form button { padding: 12px 18px; }
+    .progress-meta { flex-direction: column; gap: 2px; }
+  }
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="top">
+    <div class="title-wrap">
+      <button type="button" class="cal-trigger" id="calTrigger" aria-label="打开日历"></button>
+      <div>
+        <h1>哈吉米备忘录</h1>
+        <p class="date-line" id="dateLine"></p>
+      </div>
+    </div>
+    <div class="ring-wrap" aria-label="今日进度">
+      <svg class="ring" viewBox="0 0 100 100" aria-hidden="true">
+        <circle class="ring-bg" cx="50" cy="50" r="42"></circle>
+        <circle class="ring-fill" id="ringFill" cx="50" cy="50" r="42"></circle>
+      </svg>
+      <div class="ring-text">
+        <span id="percent">0%</span>
+        <small>今日</small>
+      </div>
+    </div>
+  </header>
+
+  <section class="greeting-card" id="greetingCard">
+    <div class="mascot" id="mascot" role="button" tabindex="0" aria-label="点一下和哈吉米互动"></div>
+    <div class="greeting-copy">
+      <h2 id="greeting">你好呀！</h2>
+      <p id="summary">今天还没有任务，先放一个小目标进来吧～</p>
+    </div>
+  </section>
+
+  <div class="view-banner" id="viewBanner" hidden>
+    <span id="viewBannerText"></span>
+    <button type="button" id="backTodayBtn">回到今天</button>
+  </div>
+
+  <form class="add-form" id="addForm">
+    <input id="taskInput" type="text" maxlength="60" autocomplete="off" placeholder="今天想完成什么呀？" aria-label="新任务内容">
+    <button type="submit">记下来</button>
+  </form>
+
+  <section class="basket" aria-label="任务列表">
+    <div class="basket-handle" aria-hidden="true"></div>
+    <div class="basket-body">
+      <div class="task-list" id="taskList"></div>
+      <div class="empty-state" id="emptyState">
+        <div class="empty-emoji" aria-hidden="true">🫧</div>
+        <p>备忘录还是空空的</p>
+        <span>写下第一件想做的事吧</span>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="progress-meta">
+      <span id="countText">0 / 0 完成</span>
+      <span>每天 0 点自动重置打卡 ✨</span>
+    </div>
+    <div class="progress-track" aria-hidden="true">
+      <div class="progress-fill" id="progressBar"></div>
+    </div>
+  </footer>
+</main>
+
+<div class="remind-modal" id="remindModal" hidden role="dialog" aria-modal="true" aria-label="任务提醒">
+  <div class="remind-modal-card">
+    <div class="remind-modal-head">
+      <span class="remind-modal-icon" aria-hidden="true">⏰</span>
+      <h3>到时间啦！</h3>
+    </div>
+    <div class="remind-modal-list" id="remindModalList"></div>
+    <div class="remind-modal-actions">
+      <button type="button" class="ok" id="remindModalOk">知道了</button>
+      <button type="button" class="done" id="remindModalDone">标记完成</button>
+    </div>
+  </div>
+</div>
+<input type="file" id="ringtoneFile" accept="audio/*" hidden>
+<script src="mascot.js"></script>
+<script src="pets.js"></script>
+<script src="calendar.js"></script>
+
+<script>
+(function () {
+  if (window.HajimiBridge) return;
+  var plugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.HajimiNative;
+  if (!plugin) return;
+  window.HajimiBridge = {
+    syncReminders: function (list, ringtone) {
+      try { return plugin.syncReminders({ reminders: list, ringtone: ringtone }); } catch (e) {}
+    },
+    setCustomRingtone: function (dataUrl) {
+      try { return plugin.setCustomRingtone({ dataUrl: dataUrl }); } catch (e) {}
+    }
+  };
+})();
+</script>
+
+<script>
+  (function () {
+    const STORAGE_KEY = 'hajimiMemo.v1';
+    const EMOJIS = ['🌸', '🐰', '🍓', '⭐', '🧁', '🐣', '🍀', '🎀'];
+    const CIRCUMFERENCE = 2 * Math.PI * 42;
+    const DAILY_QUOTES = [
+      '今天也要元气满满',
+      '慢慢来，一点一点来',
+      '你已经很棒啦',
+      '记得给自己加点糖',
+      '小步前进也算前进',
+      '今天也好好照顾自己',
+      '每件事都会慢慢变好',
+      '深呼吸，然后出发吧',
+      '别急，花会按时开',
+      '把今天过得闪闪发光',
+      '一点点努力都算数',
+      '今天也要对自己温柔',
+      '心愿会慢慢长出来',
+      '阳光正好，心情正好',
+      '做完一件就很了不起',
+      '休息一下也没关系呀',
+      '今天的你值得被夸夸',
+      '带着好心情上路吧',
+      '小小的坚持最动人',
+      '允许自己慢慢来',
+      '明天的自己会谢谢你',
+      '今天也来收集小确幸',
+      '不必完美，认真就好',
+      '给生活加一勺甜',
+      '一步一步，稳稳向前',
+      '你比想象中更厉害',
+      '把烦恼留给昨天吧',
+      '今天适合做点喜欢的事',
+      '抬头看看，天很蓝哦',
+      '认真生活的人最可爱',
+      '今天也要好好吃饭呀',
+      '再坚持一下下就好',
+      '好日子藏在细节里',
+      '陪自己慢慢长大',
+      '今天也是崭新的一页',
+      '心里有光，就不慌',
+      '小小的目标，大大的你',
+      '别忘了给自己鼓掌',
+      '今天也值得被好好过',
+      '元气补给已送达～',
+      '哈吉米一直陪着你'
+    ];
+
+    const els = {
+      dateLine: document.getElementById('dateLine'),
+      greeting: document.getElementById('greeting'),
+      summary: document.getElementById('summary'),
+      greetingCard: document.getElementById('greetingCard'),
+      addForm: document.getElementById('addForm'),
+      taskInput: document.getElementById('taskInput'),
+      taskList: document.getElementById('taskList'),
+      emptyState: document.getElementById('emptyState'),
+      ringFill: document.getElementById('ringFill'),
+      percent: document.getElementById('percent'),
+      countText: document.getElementById('countText'),
+      progressBar: document.getElementById('progressBar'),
+      remindModal: document.getElementById('remindModal'),
+      remindModalList: document.getElementById('remindModalList'),
+      remindModalOk: document.getElementById('remindModalOk'),
+      remindModalDone: document.getElementById('remindModalDone'),
+      ringtoneFile: document.getElementById('ringtoneFile'),
+      mascot: document.getElementById('mascot'),
+      calTrigger: document.getElementById('calTrigger'),
+      viewBanner: document.getElementById('viewBanner'),
+      viewBannerText: document.getElementById('viewBannerText'),
+      backTodayBtn: document.getElementById('backTodayBtn')
+    };
+
+    function todayKey() {
+      const d = new Date();
+      return d.getFullYear() + '-' +
+        String(d.getMonth() + 1).padStart(2, '0') + '-' +
+        String(d.getDate()).padStart(2, '0');
+    }
+
+    function loadState() {
+      const base = {
+        days: {},
+        history: {},
+        customRingtone: null,
+        remindMethods: { vibrate: true, ringtone: true },
+        pet: 'bunny'
+      };
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return base;
+        const parsed = JSON.parse(raw);
+        const result = {
+          days: parsed.days && typeof parsed.days === 'object' ? parsed.days : {},
+          history: parsed.history && typeof parsed.history === 'object' ? parsed.history : {},
+          customRingtone: parsed.customRingtone || null,
+          remindMethods: parsed.remindMethods || { vibrate: true, ringtone: true },
+          pet: window.HajimiMascot && window.HajimiMascot.characters[parsed.pet] ? parsed.pet : 'bunny'
+        };
+        // 迁移旧版「单一任务清单」数据到当天存档
+        if (!result.days[todayKey()] && Array.isArray(parsed.tasks)) {
+          result.days[todayKey()] = {
+            tasks: parsed.tasks,
+            done: Array.isArray(result.history[todayKey()]) ? result.history[todayKey()] : []
+          };
+        }
+        return result;
+      } catch (e) {
+        return base;
+      }
+    }
+
+    let state = loadState();
+    let activeDay = todayKey();
+    let viewDay = todayKey(); // 日历当前查看的日期
+
+    function dayRecord(key) {
+      if (!state.days[key] || typeof state.days[key] !== 'object') {
+        state.days[key] = { tasks: [], done: [] };
+      }
+      if (!Array.isArray(state.days[key].tasks)) state.days[key].tasks = [];
+      if (!Array.isArray(state.days[key].done)) state.days[key].done = [];
+      return state.days[key];
+    }
+
+    function shownRecord() { return dayRecord(viewDay); }
+    function isTodayView() { return viewDay === todayKey(); }
+    function isPastView() { return viewDay < todayKey(); }
+    function isFutureView() { return viewDay > todayKey(); }
+    function historyMap() {
+      const map = {};
+      Object.keys(state.days).forEach(function (key) {
+        map[key] = state.days[key].done || [];
+      });
+      Object.keys(state.history).forEach(function (key) {
+        if (!map[key] || !map[key].length) map[key] = state.history[key] || [];
+      });
+      return map;
+    }
+    let editingProgress = null; // { taskId, index }
+    const expandedHistory = {}; // taskId -> true
+    const expandedReminder = {}; // taskId -> true
+    const bridge = window.HajimiBridge || null;
+    let calendar = null;
+    const pet = window.HajimiMascot ? window.HajimiMascot.create(els.mascot, {
+      pet: state.pet,
+      onPoke: function () {
+        if (bridge && typeof bridge.petPoke === 'function') {
+          try { bridge.petPoke(); } catch (e) {}
+        }
+      }
+    }) : null;
+
+    const PET_ROTATE_MS = 45000; // 每隔 45 秒随机换一只伙伴
+    function rotatePet() {
+      if (!window.HajimiMascot || !pet) return;
+      const list = window.HajimiMascot.list();
+      if (list.length < 2) return;
+      const others = list.filter(function (c) { return c.id !== state.pet; });
+      const pick = others[Math.floor(Math.random() * others.length)];
+      state.pet = pick.id;
+      pet.setPet(pick.id);
+      save();
+      syncPetStateToNative();
+      pet.say('换 ' + pick.name + ' 来陪你啦 ' + pick.emoji);
+    }
+
+    function syncPetStateToNative() {
+      if (!bridge || typeof bridge.syncPetState !== 'function') return;
+      try {
+        const doneList = completedToday();
+        const total = dayRecord(todayKey()).tasks.length;
+        const done = dayRecord(todayKey()).tasks.filter(function (t) { return doneList.includes(t.id); }).length;
+        const percent = total ? Math.round(done / total * 100) : 0;
+        bridge.syncPetState({
+          done: done,
+          total: total,
+          percent: percent,
+          mood: window.HajimiMascot.moodFor(done, total),
+          pet: state.pet,
+          summary: els.summary.textContent
+        });
+      } catch (e) {}
+    }
+
+    function save() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // 隐私模式下存储不可用时，页面仍可正常使用（仅本次会话有效）
+      }
+      syncRemindersToNative();
+    }
+
+    function collectReminders() {
+      const list = [];
+      Object.keys(state.days).forEach(function (key) {
+        const rec = state.days[key];
+        if (!rec || !Array.isArray(rec.tasks)) return;
+        const doneList = Array.isArray(rec.done) ? rec.done : [];
+        rec.tasks.forEach(function (task) {
+          if (!task.remindAt || doneList.includes(task.id)) return;
+          if (task.remindFiredAt === task.remindAt) return;
+          const target = new Date(task.remindAt).getTime();
+          if (isNaN(target)) return;
+          list.push({
+            id: task.id,
+            text: task.text,
+            emoji: task.emoji || '🌸',
+            at: target,
+            vibrate: !!(task.remindMethods && task.remindMethods.vibrate),
+            ringtone: !!(task.remindMethods && task.remindMethods.ringtone),
+            tone: task.remindTone || 'builtin'
+          });
+        });
+      });
+      return list;
+    }
+
+    function syncRemindersToNative() {
+      if (!bridge || typeof bridge.syncReminders !== 'function') return;
+      try {
+        bridge.syncReminders(collectReminders(), state.customRingtone || null);
+      } catch (e) {}
+    }
+
+    window.HajimiReminderTriggered = function (ids) {
+      if (!Array.isArray(ids) || !ids.length) return;
+      const due = [];
+      ids.forEach(function (id) {
+        Object.keys(state.days).some(function (key) {
+          const rec = state.days[key];
+          const task = rec && Array.isArray(rec.tasks)
+            ? rec.tasks.find(function (t) { return t.id === id; })
+            : null;
+          if (!task) return false;
+          task.remindFiredAt = task.remindAt;
+          due.push(task);
+          return true;
+        });
+      });
+      if (!due.length) return;
+      save();
+      render();
+      showReminderModal(due);
+    };
+
+    function completedToday() {
+      dayRecord(todayKey());
+      if (!Array.isArray(state.history[todayKey()])) state.history[todayKey()] = [];
+      state.history[todayKey()] = dayRecord(todayKey()).done;
+      return dayRecord(todayKey()).done;
+    }
+
+    function shownDone() {
+      return shownRecord().done;
+    }
+
+    function escapeHtml(text) {
+      return String(text).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+
+    function formatTime(iso) {
+      try {
+        const d = new Date(iso);
+        const pad = function (n) { return String(n).padStart(2, '0'); };
+        return d.getMonth() + 1 + '月' + d.getDate() + '日 ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function getProgresses(task) {
+      return Array.isArray(task.progresses) ? task.progresses : [];
+    }
+
+    function renderProgressEntry(task, entry, index, isCurrent, readonly) {
+      const editing = !readonly && editingProgress && editingProgress.taskId === task.id && editingProgress.index === index;
+      if (editing) {
+        return '<form class="progress-edit-form" data-action="edit-progress-form" data-index="' + index + '">' +
+          '<input class="progress-edit-input" type="text" maxlength="200" value="' + escapeHtml(entry.text) + '" aria-label="编辑进展">' +
+          '<button type="submit" class="progress-edit-save">保存</button>' +
+          '<button type="button" class="progress-edit-cancel" data-action="cancel-edit">取消</button>' +
+          '</form>';
+      }
+      return '<div class="progress-current">' +
+        (isCurrent ? '<span class="progress-label">进展</span>' : '') +
+        '<div class="progress-body">' +
+          '<span class="progress-text">' + escapeHtml(entry.text) + '</span>' +
+          '<span class="progress-time">' + escapeHtml(formatTime(entry.time)) + '</span>' +
+        '</div>' +
+        (readonly ? '' :
+          '<div class="progress-ops">' +
+            '<button type="button" class="progress-op" data-action="edit-progress" data-index="' + index + '" aria-label="编辑进展">编辑</button>' +
+            '<button type="button" class="progress-op delete" data-action="delete-progress" data-index="' + index + '" aria-label="删除进展">删除</button>' +
+          '</div>') +
+        '</div>';
+    }
+
+    function renderProgress(task, readonly) {
+      const entries = getProgresses(task);
+      let html = '<div class="progress-wrap">';
+
+      if (entries.length) {
+        html += renderProgressEntry(task, entries[entries.length - 1], entries.length - 1, true, readonly);
+      }
+
+      if (entries.length > 1) {
+        const count = entries.length - 1;
+        const isExpanded = !!expandedHistory[task.id];
+        html += '<button type="button" class="progress-history-toggle" data-action="toggle-history" aria-expanded="' + isExpanded + '">' +
+          (isExpanded ? '收起历史进展' : '查看历史进展（' + count + ' 条）') + '</button>';
+        html += '<div class="progress-history"' + (isExpanded ? '' : ' hidden') + '>';
+        for (let i = entries.length - 2; i >= 0; i--) {
+          html += renderProgressEntry(task, entries[i], i, false, readonly);
+        }
+        html += '</div>';
+      }
+
+      if (!readonly) {
+        html += '<form class="progress-form" data-action="add-progress">' +
+          '<input class="progress-input" type="text" maxlength="200" autocomplete="off" ' +
+            'placeholder="' + (entries.length ? '更新最新进展…' : '记录一下当前进展…') + '" aria-label="进展内容">' +
+          '<button type="submit" class="progress-add">记录</button>' +
+          '</form>';
+      }
+      html += '</div>';
+      return html;
+    }
+
+    function toLocalInputValue(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return '';
+      const pad = function (n) { return String(n).padStart(2, '0'); };
+      return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) +
+        'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    }
+
+    function formatRemindAt(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return '';
+      const pad = function (n) { return String(n).padStart(2, '0'); };
+      return (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    }
+
+    function renderReminder(task) {
+      const hasRemind = !!task.remindAt;
+      const isOpen = !!expandedReminder[task.id];
+      const methods = task.remindMethods || { vibrate: true, ringtone: true };
+      const tone = task.remindTone || 'builtin';
+      const custom = state.customRingtone;
+      let html = '<div class="remind-panel"' + (isOpen ? '' : ' hidden') + '>' +
+        '<div class="remind-row">' +
+          '<span class="remind-row-label">提醒时间</span>' +
+          '<input class="remind-time-input" type="datetime-local" data-role="remind-time" value="' + escapeHtml(toLocalInputValue(task.remindAt)) + '">' +
+        '</div>' +
+        '<div class="remind-row">' +
+          '<span class="remind-row-label">提醒方式</span>' +
+          '<label class="remind-check"><input type="checkbox" data-role="remind-vibrate"' + (methods.vibrate ? ' checked' : '') + '> 振动</label>' +
+          '<label class="remind-check"><input type="checkbox" data-role="remind-ringtone"' + (methods.ringtone ? ' checked' : '') + '> 铃声</label>' +
+        '</div>' +
+        '<div class="remind-row">' +
+          '<span class="remind-row-label">铃声</span>' +
+          '<select class="remind-tone-select" data-role="remind-tone">' +
+            '<option value="builtin"' + (tone === 'builtin' ? ' selected' : '') + '>内置提示音</option>' +
+            '<option value="custom"' + (tone === 'custom' ? ' selected' : '') + '>自定义铃声' + (custom ? '（' + escapeHtml(custom.name) + '）' : '（未上传）') + '</option>' +
+          '</select>' +
+          '<button type="button" class="remind-mini-btn ghost" data-action="pick-ringtone">上传铃声</button>' +
+        '</div>' +
+        '<div class="remind-row">' +
+          '<button type="button" class="remind-mini-btn primary" data-action="save-remind">保存提醒</button>' +
+          '<button type="button" class="remind-mini-btn ghost" data-action="test-remind">试一下</button>' +
+          (hasRemind ? '<button type="button" class="remind-mini-btn danger" data-action="clear-remind">清除提醒</button>' : '') +
+        '</div>' +
+        '</div>';
+      return html;
+    }
+
+    function playBuiltinTone() {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        const ctx = new Ctx();
+        const notes = [880, 1108.73, 1318.51];
+        notes.forEach(function (freq, i) {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          const start = ctx.currentTime + i * 0.18;
+          gain.gain.setValueAtTime(0.0001, start);
+          gain.gain.exponentialRampToValueAtTime(0.25, start + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.16);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(start);
+          osc.stop(start + 0.18);
+        });
+        setTimeout(function () { ctx.close().catch(function () {}); }, 1200);
+      } catch (e) {}
+    }
+
+    function playCustomTone() {
+      const custom = state.customRingtone;
+      if (custom && custom.data) {
+        try {
+          const audio = new Audio(custom.data);
+          audio.play().catch(function () { playBuiltinTone(); });
+          return;
+        } catch (e) {}
+      }
+      playBuiltinTone();
+    }
+
+    let userInteracted = false;
+    document.addEventListener('pointerdown', function () { userInteracted = true; }, { once: true });
+    document.addEventListener('keydown', function () { userInteracted = true; }, { once: true });
+
+    function vibrateDevice() {
+      if (!userInteracted) return;
+      try {
+        if (navigator.vibrate) navigator.vibrate([250, 120, 250]);
+      } catch (e) {}
+    }
+
+    function runRemindEffects(task) {
+      const methods = task.remindMethods || { vibrate: true, ringtone: true };
+      if (methods.vibrate) vibrateDevice();
+      if (methods.ringtone) {
+        if (task.remindTone === 'custom') playCustomTone();
+        else playBuiltinTone();
+      }
+    }
+
+    let modalDue = [];
+
+    function findTaskDay(id) {
+      let found = null;
+      Object.keys(state.days).some(function (key) {
+        const rec = state.days[key];
+        if (rec && Array.isArray(rec.tasks) && rec.tasks.some(function (t) { return t.id === id; })) {
+          found = key;
+          return true;
+        }
+        return false;
+      });
+      return found;
+    }
+
+    function showReminderModal(dueTasks) {
+      modalDue = dueTasks.map(function (t) { return { id: t.id, day: findTaskDay(t.id) }; });
+      els.remindModalList.innerHTML = dueTasks.map(function (t) {
+        return '<div class="remind-modal-item">' +
+          '<span class="task-emoji" aria-hidden="true">' + escapeHtml(t.emoji || '🌸') + '</span> ' +
+          escapeHtml(t.text) +
+          '<small>提醒时间 ' + escapeHtml(formatRemindAt(t.remindAt)) + '</small>' +
+          '</div>';
+      }).join('');
+      els.remindModal.hidden = false;
+      if (pet) {
+        pet.setMood('alert');
+        pet.say('到时间啦，快去完成哦！');
+      }
+      if (bridge && typeof bridge.petAlert === 'function') {
+        try { bridge.petAlert(dueTasks[0] ? dueTasks[0].text : ''); } catch (e) {}
+      }
+    }
+
+    function closeReminderModal() {
+      els.remindModal.hidden = true;
+      modalDue = [];
+      if (pet) {
+        const doneList = shownDone();
+        const total = shownRecord().tasks.length;
+        const done = shownRecord().tasks.filter(function (t) { return doneList.includes(t.id); }).length;
+        pet.setMood(window.HajimiMascot.moodFor(done, total));
+      }
+    }
+
+    function checkReminders() {
+      if (bridge) return; // 原生壳由系统级闹钟触发，避免重复弹窗与响铃
+      const now = Date.now();
+      const due = [];
+      Object.keys(state.days).forEach(function (key) {
+        const rec = state.days[key];
+        if (!rec || !Array.isArray(rec.tasks)) return;
+        const doneList = Array.isArray(rec.done) ? rec.done : [];
+        rec.tasks.forEach(function (task) {
+          if (!task.remindAt || task.remindFiredAt === task.remindAt) return;
+          const target = new Date(task.remindAt).getTime();
+          if (isNaN(target) || now < target) return;
+          if (doneList.includes(task.id)) return;
+          task.remindFiredAt = task.remindAt;
+          due.push(task);
+        });
+      });
+      if (!due.length) return;
+      save();
+      render();
+      due.forEach(runRemindEffects);
+      showReminderModal(due);
+    }
+
+    function dailyQuote(key) {
+      const parts = key.split('-').map(Number);
+      const dayNo = Math.floor(Date.UTC(parts[0], parts[1] - 1, parts[2]) / 86400000);
+      const idx = ((dayNo % DAILY_QUOTES.length) + DAILY_QUOTES.length) % DAILY_QUOTES.length;
+      return DAILY_QUOTES[idx];
+    }
+
+    function renderHeader() {
+      const now = new Date();
+      const dateText = new Intl.DateTimeFormat('zh-CN', {
+        month: 'long', day: 'numeric', weekday: 'long'
+      }).format(now);
+      els.dateLine.textContent = dateText + ' · ' + dailyQuote(todayKey());
+
+      const h = now.getHours();
+      els.greeting.textContent = h < 11 ? '早安呀！' : h < 14 ? '午安呀！' : h < 18 ? '下午好呀！' : '晚上好呀！';
+    }
+
+    function render() {
+      const rec = shownRecord();
+      const past = isPastView();
+      const future = isFutureView();
+      const doneList = shownDone();
+      const total = rec.tasks.length;
+      const done = rec.tasks.filter(function (t) { return doneList.includes(t.id); }).length;
+      const percent = total ? Math.round(done / total * 100) : 0;
+
+      els.taskList.innerHTML = rec.tasks.map(function (task) {
+        const checked = doneList.includes(task.id);
+        return '<div class="task-item' + (checked ? ' is-done' : '') + (past ? ' is-readonly' : '') + '" data-id="' + escapeHtml(task.id) + '">' +
+          '<div class="task-main">' +
+            '<input class="task-check" type="checkbox" ' + (checked ? 'checked' : '') + (!isTodayView() ? ' disabled' : '') +
+            ' aria-label="完成：' + escapeHtml(task.text) + '">' +
+            '<span class="task-emoji" aria-hidden="true">' + escapeHtml(task.emoji || '🌸') + '</span>' +
+            '<span class="task-text">' + escapeHtml(task.text) +
+              (task.remindAt ? '<span class="remind-badge">⏰ ' + escapeHtml(formatRemindAt(task.remindAt)) + '</span>' : '') +
+            '</span>' +
+            (past ? '' :
+              '<button class="remind-btn' + (task.remindAt ? ' has-remind' : '') + '" type="button" data-action="toggle-remind" aria-label="设置提醒：' + escapeHtml(task.text) + '">⏰</button>' +
+              '<button class="delete-btn" type="button" aria-label="删除任务：' + escapeHtml(task.text) + '">×</button>') +
+          '</div>' +
+          renderProgress(task, past) +
+          (past ? '' : renderReminder(task)) +
+          '</div>';
+      }).join('');
+
+      els.emptyState.hidden = total > 0;
+      els.emptyState.querySelector('p').textContent = past ? '这一天还没有备忘记录' : (future ? '这一天还没有计划' : '备忘录还是空空的');
+      els.emptyState.querySelector('span').textContent = past ? '只能查看，不能修改哦' : (future ? '提前安排想做的事吧～' : '写下第一件想做的事吧');
+      els.addForm.hidden = past;
+      els.viewBanner.hidden = isTodayView();
+      if (past) {
+        els.viewBannerText.textContent = viewDay + ' 的备忘（只读）';
+      } else if (future) {
+        els.viewBannerText.textContent = viewDay + ' 的计划（可安排，等到当天再打卡）';
+      }
+      els.countText.textContent = done + ' / ' + total + ' 完成';
+      els.percent.textContent = percent + '%';
+      els.ringFill.style.strokeDashoffset = String(CIRCUMFERENCE * (1 - percent / 100));
+      els.progressBar.style.width = percent + '%';
+
+      if (!total) {
+        els.summary.textContent = '今天还没有任务，先放一个小目标进来吧～';
+      } else if (done === total) {
+        els.summary.textContent = '全部完成啦！你今天超厉害的 🎉';
+      } else if (done > 0) {
+        els.summary.textContent = '已经完成 ' + done + ' 件，继续加油，哈吉米在等你～';
+      } else {
+        els.summary.textContent = '有 ' + total + ' 件小事等着你，挑一件开始吧～';
+      }
+
+      els.greetingCard.classList.toggle('celebrate', total > 0 && done === total);
+      if (pet && els.remindModal.hidden) {
+        pet.setMood(window.HajimiMascot.moodFor(done, total));
+      }
+      if (calendar) calendar.refresh();
+      syncPetStateToNative();
+    }
+
+    els.addForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (isPastView()) return;
+      const text = els.taskInput.value.trim();
+      if (!text) return;
+      const tasks = shownRecord().tasks;
+      tasks.push({
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        text: text,
+        emoji: EMOJIS[tasks.length % EMOJIS.length]
+      });
+      els.taskInput.value = '';
+      save();
+      render();
+      els.taskInput.focus();
+    });
+
+    els.taskList.addEventListener('change', function (e) {
+      if (!e.target.classList.contains('task-check')) return;
+      if (!isTodayView()) return; // 仅当天可打卡，未来计划不能提前勾选
+      const id = e.target.closest('.task-item').dataset.id;
+      const list = completedToday();
+      const index = list.indexOf(id);
+      if (e.target.checked && index === -1) list.push(id);
+      if (!e.target.checked && index !== -1) list.splice(index, 1);
+      save();
+      render();
+    });
+
+    function findTask(el) {
+      const item = el.closest('.task-item');
+      if (!item) return null;
+      return shownRecord().tasks.find(function (t) { return t.id === item.dataset.id; }) || null;
+    }
+
+    els.taskList.addEventListener('click', function (e) {
+      if (isPastView()) return;
+      const actionEl = e.target.closest('[data-action]');
+      if (actionEl) {
+        const action = actionEl.dataset.action;
+        const task = findTask(actionEl);
+        if (action === 'toggle-history') {
+          if (task) {
+            expandedHistory[task.id] = !expandedHistory[task.id];
+            render();
+          }
+          return;
+        }
+        if (action === 'edit-progress') {
+          if (task) {
+            editingProgress = { taskId: task.id, index: Number(actionEl.dataset.index) };
+            render();
+            const input = els.taskList.querySelector('.progress-edit-input');
+            if (input) { input.focus(); input.select(); }
+          }
+          return;
+        }
+        if (action === 'cancel-edit') {
+          editingProgress = null;
+          render();
+          return;
+        }
+        if (action === 'delete-progress') {
+          if (task) {
+            const entries = getProgresses(task);
+            const idx = Number(actionEl.dataset.index);
+            entries.splice(idx, 1);
+            if (editingProgress && editingProgress.taskId === task.id) editingProgress = null;
+            save();
+            render();
+          }
+          return;
+        }
+        if (action === 'toggle-remind') {
+          if (task) {
+            expandedReminder[task.id] = !expandedReminder[task.id];
+            render();
+          }
+          return;
+        }
+        if (action === 'pick-ringtone') {
+          els.ringtoneFile.click();
+          return;
+        }
+        if (action === 'save-remind' || action === 'test-remind' || action === 'clear-remind') {
+          if (!task) return;
+          const item = actionEl.closest('.task-item');
+          const panel = item.querySelector('.remind-panel');
+          if (action === 'clear-remind') {
+            task.remindAt = '';
+            task.remindFiredAt = '';
+            save();
+            render();
+            return;
+          }
+          const timeVal = panel.querySelector('[data-role="remind-time"]').value;
+          const methods = {
+            vibrate: panel.querySelector('[data-role="remind-vibrate"]').checked,
+            ringtone: panel.querySelector('[data-role="remind-ringtone"]').checked
+          };
+          const tone = panel.querySelector('[data-role="remind-tone"]').value;
+          if (action === 'test-remind') {
+            const preview = { remindMethods: methods, remindTone: tone };
+            runRemindEffects(preview);
+            return;
+          }
+          if (!timeVal) return;
+          task.remindAt = new Date(timeVal).toISOString();
+          task.remindFiredAt = '';
+          task.remindMethods = methods;
+          task.remindTone = tone;
+          save();
+          render();
+          return;
+        }
+      }
+      if (!e.target.classList.contains('delete-btn')) return;
+      if (isPastView()) return;
+      const id = e.target.closest('.task-item').dataset.id;
+      const rec = shownRecord();
+      rec.tasks = rec.tasks.filter(function (t) { return t.id !== id; });
+      rec.done = rec.done.filter(function (item) { return item !== id; });
+      if (editingProgress && editingProgress.taskId === id) editingProgress = null;
+      delete expandedHistory[id];
+      delete expandedReminder[id];
+      save();
+      render();
+    });
+
+    els.taskList.addEventListener('submit', function (e) {
+      if (isPastView()) return;
+      const form = e.target.closest('form[data-action]');
+      if (!form) return;
+      e.preventDefault();
+      const task = findTask(form);
+      if (!task) return;
+
+      if (form.dataset.action === 'edit-progress-form') {
+        const input = form.querySelector('.progress-edit-input');
+        const text = input.value.trim();
+        if (!text) return;
+        const entries = getProgresses(task);
+        const idx = Number(form.dataset.index);
+        if (idx >= 0 && idx < entries.length) {
+          entries[idx].text = text;
+          editingProgress = null;
+          save();
+          render();
+        }
+        return;
+      }
+
+      if (form.dataset.action === 'add-progress') {
+        const input = form.querySelector('.progress-input');
+        const text = input.value.trim();
+        if (!text) return;
+        if (!Array.isArray(task.progresses)) task.progresses = [];
+        task.progresses.push({ text: text, time: new Date().toISOString() });
+        save();
+        render();
+      }
+    });
+
+    els.remindModalOk.addEventListener('click', closeReminderModal);
+    els.remindModalDone.addEventListener('click', function () {
+      modalDue.forEach(function (item) {
+        const list = dayRecord(item.day).done;
+        if (list.indexOf(item.id) === -1) list.push(item.id);
+      });
+      closeReminderModal();
+      save();
+      render();
+    });
+    els.remindModal.addEventListener('click', function (e) {
+      if (e.target === els.remindModal) closeReminderModal();
+    });
+
+    els.ringtoneFile.addEventListener('change', function (e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (file.size > 2 * 1024 * 1024) {
+        alert('铃声文件请小于 2MB');
+        e.target.value = '';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function () {
+        state.customRingtone = { name: file.name, data: reader.result };
+        save();
+        render();
+        if (bridge && typeof bridge.setCustomRingtone === 'function') {
+          try { bridge.setCustomRingtone(reader.result); } catch (e) {}
+        }
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    });
+
+    els.mascot.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        els.mascot.click();
+      }
+    });
+
+    function selectDay(key) {
+      viewDay = key;
+      dayRecord(viewDay);
+      if (calendar) calendar.setSelected(viewDay);
+      editingProgress = null;
+      render();
+    }
+
+    els.backTodayBtn.addEventListener('click', function () {
+      selectDay(todayKey());
+    });
+
+    calendar = window.HajimiCalendar ? window.HajimiCalendar.mount(els.calTrigger, function () {
+      return historyMap();
+    }, selectDay) : null;
+
+    dayRecord(todayKey());
+    completedToday();
+    save(); // 持久化迁移结果与当天存档
+    renderHeader();
+    render();
+    if (calendar) calendar.refresh();
+    if (window.HajimiRoam) {
+      try { window.HajimiRoam.start(); } catch (e) {}
+    }
+    checkReminders();
+    syncRemindersToNative();
+    if (state.customRingtone && state.customRingtone.data && bridge && typeof bridge.setCustomRingtone === 'function') {
+      try { bridge.setCustomRingtone(state.customRingtone.data); } catch (e) {}
+    }
+
+    const PET_CARE_MS = 32000; // 每隔约 32 秒主动关心一句
+    function sayCare() {
+      if (!pet || !window.HajimiMascot) return;
+      if (!els.remindModal.hidden) return; // 提醒弹窗时不打扰
+      pet.say(window.HajimiMascot.pickCare(), 4200);
+    }
+    setInterval(checkReminders, 1000);
+    setInterval(rotatePet, PET_ROTATE_MS);
+    setInterval(sayCare, PET_CARE_MS);
+
+    setInterval(function () {
+      if (todayKey() !== activeDay) {
+        activeDay = todayKey();
+        viewDay = todayKey(); // 新的一天自动回到今天，之前全部只读
+        dayRecord(viewDay);
+        if (calendar) { calendar.refresh(); calendar.setSelected(viewDay); }
+        renderHeader();
+        render();
+        checkReminders();
+      }
+    }, 60000);
+  })();
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    });
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">哈吉米备忘录</string>
+    <string name="title_activity_main">哈吉米备忘录</string>
+    <string name="package_name">com.hajimi.memo</string>
+    <string name="custom_url_scheme">com.hajimi.memo</string>
+</resources>
